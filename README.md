@@ -2,24 +2,24 @@
 
 [![Playwright Tests](https://github.com/kimozade/fintech-qa-playwright/actions/workflows/playwright.yml/badge.svg)](https://github.com/kimozade/fintech-qa-playwright/actions/workflows/playwright.yml)
 
-A portfolio project built from a **Test Analyst** perspective, combining structured test analysis with clean **Playwright + TypeScript** API and E2E automation.
+A portfolio project built from a **Test Analyst** perspective, combining structured test analysis with **Playwright + TypeScript** API and E2E automation.
 
-Instead of pointing tests at an unstable public demo site, this repo includes **FinFlow** — a small, self-contained payment portal (UI + REST API) with real fintech rules: multi-currency accounts, tiered transfer fees, transaction limits, idempotency protection, and an AML compliance review queue.
+Instead of pointing tests at an unstable public demo site, this repo includes **FinFlow** — a small, self-contained demo payment portal (UI + REST API) modeling core fintech rules: multi-currency accounts, tiered transfer fees, transaction limits, idempotency protection, and an AML compliance review queue. *(Note: FinFlow is a simplified in-memory demo SUT; known simplifications are documented in the Test Strategy.)*
 
 ---
 
 ## What's Inside
 
 ### 1. Test Analysis & QA Docs (`docs/`)
-- [**Test Strategy**](docs/test-strategy.md) — scope, risk-based priorities (P0–P2), API vs UI split, and release criteria.
+- [**Test Strategy**](docs/test-strategy.md) — scope, demo SUT simplifications, risk-based priorities (P0–P2), API vs UI split, and release criteria.
 - [**Test Design**](docs/test-design.md) — practical application of Decision Tables (fees), Boundary Value Analysis (limits & AML thresholds), State Transitions (review lifecycle), and Equivalence Partitioning.
-- [**Traceability Matrix**](docs/traceability-matrix.md) — maps every requirement (`REQ-01`–`REQ-07`) to test cases and automated Playwright specs.
-- [**Bug Reporting Rules & Sample**](docs/bug-report-example.md) — defect reporting guidelines (title format, severity vs. priority, evidence) plus a financial bug report example.
+- [**Traceability Matrix**](docs/traceability-matrix.md) — maps every requirement (`REQ-01`–`REQ-07`) to exact test case IDs (`TC-01`–`TC-37`) and Playwright specs.
+- [**Bug Reporting Rules & Sample**](docs/bug-report-example.md) — defect reporting guidelines (title format, severity vs. priority, evidence) plus an illustrative financial bug report.
 
 ### 2. Automated Test Suite (`tests/`)
-- **39 automated checks** (30 API + 9 UI E2E) running in ~6 seconds.
+- **40 automated test cases** (31 API + 9 UI E2E; `TC-01`, `TC-03`, and `TC-28` are covered at both API and E2E layers).
 - **Page Object Model** (`tests/pages/`) and typed **API client** (`tests/api/finflow-api.ts`).
-- **Custom Playwright fixtures** (`tests/fixtures/test.ts`) that reset backend state before every test for 100% isolation.
+- **Automatic state reset fixture** (`tests/fixtures/test.ts`) that resets the in-memory backend before every test, running in a single worker to keep runs deterministic.
 - **Hybrid testing:** API seeding prepares test data quickly before UI checks.
 - **Tag-based runs:** `@smoke`, `@regression`, `@api`, `@e2e`.
 
@@ -37,7 +37,7 @@ fintech-qa-playwright/
 │   ├── api/                        # API specs (Auth, Fees Decision Table, Limits BVA, Idempotency, AML)
 │   ├── e2e/                        # Browser E2E specs (Auth, Transfers, Compliance flow, History/Receipts)
 │   ├── pages/                      # Page Object Model classes
-│   ├── fixtures/                   # Custom Playwright fixtures & state reset
+│   ├── fixtures/                   # Custom Playwright fixtures & automatic state reset
 │   └── data/                       # Test users & constants
 ├── .github/workflows/playwright.yml # CI pipeline (GitHub Actions)
 └── playwright.config.ts
@@ -63,9 +63,9 @@ npm run report
 
 | Command | What it runs |
 | :--- | :--- |
-| `npm test` | All 39 API + E2E tests |
+| `npm test` | Full API + E2E suite (40 tests) |
 | `npm run test:smoke` | Critical `@smoke` checks only |
-| `npm run test:api` | Fast API & business-rule tests |
+| `npm run test:api` | API & business-rule tests |
 | `npm run test:e2e` | Browser E2E user journeys |
 | `npm run test:ui` | Interactive Playwright UI mode |
 | `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |

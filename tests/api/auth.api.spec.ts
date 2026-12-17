@@ -31,7 +31,7 @@ test.describe('API: Authentication & Lockout (REQ-01) @api', () => {
     expect(validAfterLock.status()).toBe(423);
   });
 
-  test('Unauthenticated request to /api/me is rejected with 401', async ({ request }) => {
+  test('TC-04: Unauthenticated request to /api/me is rejected with 401', async ({ request }) => {
     const res = await request.get('/api/me');
     expect(res.status()).toBe(401);
   });

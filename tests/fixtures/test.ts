@@ -4,19 +4,26 @@ import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
 
 interface FinFlowFixtures {
+  resetSut: void;
   api: FinFlowApi;
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
 }
 
 export const test = base.extend<FinFlowFixtures>({
+  // Runs automatically before every test, even tests that only inject `request`
+  resetSut: [
+    async ({ request }, use) => {
+      const api = new FinFlowApi(request);
+      await api.resetState();
+      await use();
+    },
+    { auto: true },
+  ],
   api: async ({ request }, use) => {
-    const api = new FinFlowApi(request);
-    await api.resetState();
-    await use(api);
+    await use(new FinFlowApi(request));
   },
-  loginPage: async ({ page, api }, use) => {
-    void api; // ensures state reset runs before UI tests
+  loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
   dashboardPage: async ({ page }, use) => {

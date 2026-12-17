@@ -16,7 +16,7 @@ interface FeeCase {
 
 const DECISION_TABLE_CASES: FeeCase[] = [
   {
-    id: 'R1: Standard + External + Same currency',
+    id: 'TC-18: R1 - Standard + External + Same currency',
     userKey: 'standard',
     transferType: 'EXTERNAL',
     fromCurrency: 'EUR',
@@ -28,7 +28,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 101.5,
   },
   {
-    id: 'R2: Standard + External + Cross-currency',
+    id: 'TC-19: R2 - Standard + External + Cross-currency',
     userKey: 'standard',
     transferType: 'EXTERNAL',
     fromCurrency: 'EUR',
@@ -40,7 +40,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 102.0,
   },
   {
-    id: 'R3: Standard + Internal + Same currency',
+    id: 'TC-20: R3 - Standard + Internal + Same currency',
     userKey: 'standard',
     transferType: 'INTERNAL',
     fromCurrency: 'EUR',
@@ -52,7 +52,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100,
   },
   {
-    id: 'R4: Standard + Internal + Cross-currency',
+    id: 'TC-21: R4 - Standard + Internal + Cross-currency',
     userKey: 'standard',
     transferType: 'INTERNAL',
     fromCurrency: 'EUR',
@@ -64,7 +64,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100.5,
   },
   {
-    id: 'R5: VIP + External + Same currency',
+    id: 'TC-22: R5 - VIP + External + Same currency',
     userKey: 'vip',
     transferType: 'EXTERNAL',
     fromCurrency: 'EUR',
@@ -76,7 +76,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100,
   },
   {
-    id: 'R6: VIP + External + Cross-currency',
+    id: 'TC-23: R6 - VIP + External + Cross-currency',
     userKey: 'vip',
     transferType: 'EXTERNAL',
     fromCurrency: 'EUR',
@@ -88,7 +88,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100.5,
   },
   {
-    id: 'R7: VIP + Internal + Same currency',
+    id: 'TC-24: R7 - VIP + Internal + Same currency',
     userKey: 'vip',
     transferType: 'INTERNAL',
     fromCurrency: 'USD',
@@ -100,7 +100,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100,
   },
   {
-    id: 'R8: VIP + Internal + Cross-currency',
+    id: 'TC-25: R8 - VIP + Internal + Cross-currency',
     userKey: 'vip',
     transferType: 'INTERNAL',
     fromCurrency: 'USD',
@@ -112,7 +112,7 @@ const DECISION_TABLE_CASES: FeeCase[] = [
     expectedTotalDebited: 100.5,
   },
   {
-    id: 'Edge: Minimum 1.00 base fee floor for small Standard External transfer',
+    id: 'TC-26: Edge - Minimum 1.00 base fee floor for small Standard External transfer',
     userKey: 'standard',
     transferType: 'EXTERNAL',
     fromCurrency: 'EUR',

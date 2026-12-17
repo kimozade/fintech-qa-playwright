@@ -7,7 +7,7 @@ test.describe('E2E: Sending Transfers & Live Fee Preview (REQ-02, REQ-03, REQ-04
     await loginPage.login(USERS.standard.email, USERS.standard.password);
   });
 
-  test('TC-05: Live fee quote and cross-currency transfer updates balance and history @smoke', async ({ dashboardPage }) => {
+  test('TC-06: Live fee quote and cross-currency transfer updates balance and history @smoke', async ({ dashboardPage }) => {
     await dashboardPage.fillTransferForm({
       recipientName: 'Berlin Tech Labs',
       recipientIban: VALID_IBAN,
@@ -32,7 +32,7 @@ test.describe('E2E: Sending Transfers & Live Fee Preview (REQ-02, REQ-03, REQ-04
     await expect(dashboardPage.transactionsTable).toContainText('Berlin Tech Labs');
   });
 
-  test('TC-12: Shows clear validation error when exceeding per-transaction limit @regression', async ({ dashboardPage }) => {
+  test('TC-17: Shows clear validation error when exceeding per-transaction limit @regression', async ({ dashboardPage }) => {
     await dashboardPage.submitTransfer({
       recipientName: 'Over Limit Vendor',
       recipientIban: VALID_IBAN,

@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test';
 import { USERS, VALID_IBAN } from '../data/users';
 
 test.describe('API: Compliance AML State Transitions (REQ-05) @api @regression', () => {
-  test('TC-22: Compliance approves PENDING_REVIEW transfer -> COMPLETED', async ({ api }) => {
+  test('TC-27: Compliance approves PENDING_REVIEW transfer -> COMPLETED', async ({ api }) => {
     const userToken = await api.loginAs(USERS.standard.email, USERS.standard.password);
     const complianceToken = await api.loginAs(USERS.compliance.email, USERS.compliance.password);
 
@@ -23,7 +23,7 @@ test.describe('API: Compliance AML State Transitions (REQ-05) @api @regression',
     expect(reviewed.transfer.status).toBe('COMPLETED');
   });
 
-  test('TC-23: Compliance rejects PENDING_REVIEW transfer -> REJECTED and refunds amount + fee', async ({ api }) => {
+  test('TC-28: Compliance rejects PENDING_REVIEW transfer -> REJECTED and refunds amount + fee', async ({ api }) => {
     const userToken = await api.loginAs(USERS.standard.email, USERS.standard.password);
     const complianceToken = await api.loginAs(USERS.compliance.email, USERS.compliance.password);
 
@@ -49,14 +49,32 @@ test.describe('API: Compliance AML State Transitions (REQ-05) @api @regression',
     expect(me.user.accounts.EUR.balance).toBe(12000.0);
   });
 
-  test('TC-25: Cannot review an already COMPLETED transfer (409 Conflict)', async ({ api }) => {
+  test('TC-30: Cannot review an already COMPLETED transfer (409 Conflict)', async ({ api }) => {
     const complianceToken = await api.loginAs(USERS.compliance.email, USERS.compliance.password);
 
     const res = await api.reviewTransfer(complianceToken, 'TX-1001', 'REJECT');
     expect(res.status()).toBe(409);
   });
 
-  test('TC-26: Standard user cannot approve their own held transfer (403 Forbidden)', async ({ api }) => {
+  test('TC-31: Cannot review an already REJECTED transfer (409 Conflict)', async ({ api }) => {
+    const userToken = await api.loginAs(USERS.standard.email, USERS.standard.password);
+    const complianceToken = await api.loginAs(USERS.compliance.email, USERS.compliance.password);
+
+    const createRes = await api.createTransfer(userToken, {
+      recipientName: 'Already Rejected Entity',
+      recipientIban: VALID_IBAN,
+      amount: 3500,
+    });
+    const { transfer } = await createRes.json();
+
+    const firstReject = await api.reviewTransfer(complianceToken, transfer.id, 'REJECT');
+    expect(firstReject.status()).toBe(200);
+
+    const secondReview = await api.reviewTransfer(complianceToken, transfer.id, 'APPROVE');
+    expect(secondReview.status()).toBe(409);
+  });
+
+  test('TC-32: Standard user cannot approve their own held transfer (403 Forbidden)', async ({ api }) => {
     const userToken = await api.loginAs(USERS.standard.email, USERS.standard.password);
 
     const createRes = await api.createTransfer(userToken, {

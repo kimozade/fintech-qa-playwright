@@ -1,6 +1,6 @@
 # Bug Reporting Guidelines & Sample Report
 
-A good bug report saves developers hours of guesswork. Below are the rules I follow when logging defects, followed by a real-world fintech example.
+A good bug report saves developers hours of guesswork. Below are the rules I follow when logging defects, followed by an illustrative sample bug report written for the FinFlow demo application.
 
 ---
 
@@ -15,7 +15,7 @@ Anyone scanning the backlog should understand the problem from the title alone â
 - **Good:** *"[Compliance API] Rejecting a PENDING_REVIEW transfer refunds only the principal amount, not the fee"*
 
 ### 3. Always include core context
-- **Environment:** build/version, browser or API endpoint, and test account role/tier.
+- **Environment:** build/branch, browser or API endpoint, and test account role/tier.
 - **Preconditions:** starting balance, user tier, or existing data needed before step 1.
 - **Related Requirement:** link to the spec or acceptance criteria (`REQ-XX`) so everyone agrees on what "expected" means.
 
@@ -38,47 +38,73 @@ Write numbered steps using exact test data (`3,500.00 EUR`, `standard@finflow.de
 
 ---
 
-## Part 2: Sample Bug Report
+## Part 2: Sample Bug Report (Illustrative)
+
+> **Note:** This is an illustrative sample report showing the format in practice (the current FinFlow demo SUT already implements the full refund correctly).
 
 **ID:** BUG-104  
 **Title:** [Compliance] Rejecting a `PENDING_REVIEW` transfer refunds only the principal amount, not the fee  
 **Severity:** Critical (P0 â€” Financial discrepancy)  
 **Priority:** High  
-**Environment:** FinFlow Staging (`v1.4.2`), API `POST /api/transfers/:id/review`  
+**Environment:** FinFlow local SUT (`http://127.0.0.1:3100`), `POST /api/transfers/:id/review`  
 **Related Requirement:** REQ-05 (Compliance Reject must refund full debited amount)
 
 ### Summary
 When a Compliance officer rejects a held transfer, the customer's balance is credited back with `amount` only. The transfer fee (`baseFee + fxFee`) remains deducted, causing the customer to lose money on a transfer that never settled.
 
 ### Preconditions
-- Standard user (`standard@finflow.demo`) has `12,000.00 EUR` balance.
-- User submits an external EUR transfer of `3,500.00 EUR` (fee: `52.50 EUR`, total debited: `3,552.50 EUR`).
-- Transfer is created with status `PENDING_REVIEW`; balance drops to `8,447.50 EUR`.
+- Standard user (`standard@finflow.demo`) has `12000.00 EUR` balance.
+- User submits an external EUR transfer of `3500.00 EUR` (fee: `52.50 EUR`, total debited: `3552.50 EUR`).
+- Transfer is created with status `PENDING_REVIEW`; balance drops to `8447.50 EUR`.
 
 ### Steps to Reproduce
 1. Log in as Compliance (`compliance@finflow.demo`).
 2. Locate the `PENDING_REVIEW` transfer (`TX-1002`) in the review queue.
 3. Click **Reject** (or send `POST /api/transfers/TX-1002/review` with `{"decision": "REJECT"}`).
-4. Log back in as `standard@finflow.demo` and check the EUR balance.
+4. Log back in as `standard@finflow.demo` and check `GET /api/me` (or the EUR balance card).
 
 ### Expected Result
 - Transfer status changes to `REJECTED`.
-- Full debited amount (`3,552.50 EUR`) is refunded.
-- EUR balance returns to `12,000.00 EUR`.
+- Full debited amount (`3552.50 EUR`) is refunded.
+- EUR balance returns to `12000.00 EUR`.
 
 ### Actual Result
 - Transfer status changes to `REJECTED`.
-- Only `3,500.00 EUR` is refunded.
-- EUR balance is `11,947.50 EUR` (`52.50 EUR` missing).
+- Only `3500.00 EUR` is refunded.
+- EUR balance is `11947.50 EUR` (`52.50 EUR` missing).
 
-### Evidence (API Response / State)
+### Evidence (API Responses)
+
+`POST /api/transfers/TX-1002/review` (`200 OK`):
 ```json
-// Balance before transfer: 12000.00 EUR
-// After POST /api/transfers (amount: 3500, fee: 52.50): 8447.50 EUR
-// After POST /api/transfers/TX-1002/review {"decision": "REJECT"}:
 {
-  "transfer": { "id": "TX-1002", "status": "REJECTED", "totalDebited": 3552.5 },
-  "userBalanceEur": 11947.5
+  "transfer": {
+    "id": "TX-1002",
+    "amount": 3500,
+    "baseFee": 52.5,
+    "fxFee": 0,
+    "totalFee": 52.5,
+    "totalDebited": 3552.5,
+    "status": "REJECTED",
+    "reviewedBy": "compliance@finflow.demo",
+    "reviewNote": "Rejected by Compliance"
+  }
+}
+```
+
+`GET /api/me` as `standard@finflow.demo` (`200 OK`, excerpt):
+```json
+{
+  "user": {
+    "id": "usr_std",
+    "email": "standard@finflow.demo",
+    "accounts": {
+      "EUR": {
+        "iban": "DE89370400440532013000",
+        "balance": 11947.5
+      }
+    }
+  }
 }
 ```
 
@@ -87,5 +113,5 @@ Direct customer financial loss and support escalations on every rejected high-va
 
 ### Regression Coverage
 Covered by automated tests:
-- API: `TC-23: Compliance rejects PENDING_REVIEW transfer -> REJECTED and refunds amount + fee` in `tests/api/compliance.api.spec.ts`
-- E2E: `TC-23: High-value transfer goes to PENDING_REVIEW, Compliance rejects, user gets full refund` in `tests/e2e/compliance.spec.ts`
+- API: `TC-28: Compliance rejects PENDING_REVIEW transfer -> REJECTED and refunds amount + fee` in `tests/api/compliance.api.spec.ts`
+- E2E: `TC-28: High-value transfer goes to PENDING_REVIEW, Compliance rejects, user gets full refund` in `tests/e2e/compliance.spec.ts`

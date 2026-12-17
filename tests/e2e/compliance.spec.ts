@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test';
 import { USERS, VALID_IBAN } from '../data/users';
 
 test.describe('E2E: Compliance AML Review Workflow (REQ-05) @e2e @regression', () => {
-  test('TC-23: High-value transfer goes to PENDING_REVIEW, Compliance rejects, user gets full refund', async ({
+  test('TC-28: High-value transfer goes to PENDING_REVIEW, Compliance rejects, user gets full refund', async ({
     loginPage,
     dashboardPage,
   }) => {
@@ -40,7 +40,7 @@ test.describe('E2E: Compliance AML Review Workflow (REQ-05) @e2e @regression', (
     await expect(dashboardPage.txStatus('TX-1002')).toHaveText('REJECTED');
   });
 
-  test('TC-24: Compliance approves API-seeded held transfer in UI', async ({ api, loginPage, dashboardPage }) => {
+  test('TC-29: Compliance approves API-seeded held transfer in UI', async ({ api, loginPage, dashboardPage }) => {
     // Seed a PENDING_REVIEW transfer via API so the UI test focuses purely on Compliance approval
     const userToken = await api.loginAs(USERS.standard.email, USERS.standard.password);
     const res = await api.createTransfer(userToken, {

@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test';
 import { USERS, VALID_IBAN } from '../data/users';
 
 test.describe('API: Transfers, Balances & Idempotency (REQ-02, REQ-06) @api', () => {
-  test('TC-04: Cross-currency transfer deducts amount + fee and converts correctly @smoke', async ({ api }) => {
+  test('TC-05: Cross-currency transfer deducts amount + fee and converts correctly @smoke', async ({ api }) => {
     const token = await api.loginAs(USERS.standard.email, USERS.standard.password);
 
     const res = await api.createTransfer(token, {
@@ -25,7 +25,7 @@ test.describe('API: Transfers, Balances & Idempotency (REQ-02, REQ-06) @api', ()
     expect(body.accounts.EUR.balance).toBe(11796.0); // 12,000 - 204
   });
 
-  test('TC-27: Repeating a transfer with the same Idempotency-Key does not double-charge @smoke', async ({ api }) => {
+  test('TC-34: Sequential repeat with same Idempotency-Key replays response without double charge @smoke', async ({ api }) => {
     const token = await api.loginAs(USERS.standard.email, USERS.standard.password);
     const key = 'idem-order-98765';
     const payload = {
@@ -51,7 +51,7 @@ test.describe('API: Transfers, Balances & Idempotency (REQ-02, REQ-06) @api', ()
     expect(replayBody.accounts.EUR.balance).toBe(11500.0);
   });
 
-  test('Compliance role cannot initiate customer transfers (403)', async ({ api }) => {
+  test('TC-33: Compliance role cannot initiate customer transfers (403)', async ({ api }) => {
     const complianceToken = await api.loginAs(USERS.compliance.email, USERS.compliance.password);
 
     const res = await api.createTransfer(complianceToken, {

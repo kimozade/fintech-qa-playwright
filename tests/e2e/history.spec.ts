@@ -19,7 +19,7 @@ test.describe('E2E: Transaction History, Filters & Receipt (REQ-07) @e2e @regres
     await loginPage.login(USERS.standard.email, USERS.standard.password);
   });
 
-  test('TC-28: Filter by status shows only matching transactions', async ({ dashboardPage }) => {
+  test('TC-35: Filter by status shows only matching transactions', async ({ dashboardPage }) => {
     await dashboardPage.statusFilter.selectOption('PENDING_REVIEW');
     await expect(dashboardPage.txRow('TX-1002')).toBeVisible();
     await expect(dashboardPage.txRow('TX-1001')).toBeHidden();
@@ -29,7 +29,7 @@ test.describe('E2E: Transaction History, Filters & Receipt (REQ-07) @e2e @regres
     await expect(dashboardPage.txRow('TX-1002')).toBeHidden();
   });
 
-  test('TC-29: Search by recipient name and handle empty results', async ({ dashboardPage }) => {
+  test('TC-36: Search by recipient name and handle empty results', async ({ dashboardPage }) => {
     await dashboardPage.searchInput.fill('Alpha Logistics');
     await expect(dashboardPage.txRow('TX-1002')).toBeVisible();
     await expect(dashboardPage.txRow('TX-1001')).toBeHidden();
@@ -38,7 +38,7 @@ test.describe('E2E: Transaction History, Filters & Receipt (REQ-07) @e2e @regres
     await expect(dashboardPage.emptyHistory).toBeVisible();
   });
 
-  test('TC-30: Receipt modal displays full fee breakdown and reference', async ({ dashboardPage }) => {
+  test('TC-37: Receipt modal displays full fee breakdown and reference', async ({ dashboardPage }) => {
     await dashboardPage.receiptButton('TX-1002').click();
 
     await expect(dashboardPage.receiptModal).toBeVisible();

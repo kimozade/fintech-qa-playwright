@@ -30,7 +30,10 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run Playwright tests
+      - name: Run @smoke gate (zero retries)
+        run: npx playwright test --grep @smoke --retries=0
+
+      - name: Run full Playwright suite
         run: npm test
 
       - name: Upload Playwright HTML report
