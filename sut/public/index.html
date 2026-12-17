@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Payment &amp; Transfer Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>FinFlow</span>
+      <span class="badge-env">DEMO SUT</span>
+    </div>
+    <div id="user-nav" class="user-nav hidden">
+      <span id="user-badge" data-testid="user-badge" class="user-badge"></span>
+      <button id="logout-btn" data-testid="logout-btn" class="btn btn-secondary" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="login-view" class="card login-card" aria-labelledby="login-heading">
+      <h1 id="login-heading">Sign in to FinFlow</h1>
+      <p class="muted">Demo payment portal for QA &amp; E2E testing.</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="standard@finflow.demo" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" data-testid="login-error" class="alert alert-error hidden" role="alert"></div>
+        <button id="login-submit" data-testid="login-submit" class="btn btn-primary full-width" type="submit">Sign in</button>
+      </form>
+      <div class="demo-hints">
+        <strong>Demo accounts:</strong>
+        <ul>
+          <li>Standard: <code>standard@finflow.demo</code> / <code>Pass123!</code></li>
+          <li>VIP: <code>vip@finflow.demo</code> / <code>VipPass123!</code></li>
+          <li>Compliance: <code>compliance@finflow.demo</code> / <code>Admin123!</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="hidden">
+      <!-- Accounts Row (hidden for Compliance role) -->
+      <div id="accounts-section">
+        <div class="grid-2">
+          <article class="card balance-card" data-testid="balance-card-EUR">
+            <div class="card-label">EUR Account</div>
+            <div id="balance-EUR" data-testid="balance-EUR" class="balance-value">€0.00</div>
+            <div id="iban-EUR" class="muted small"></div>
+          </article>
+          <article class="card balance-card" data-testid="balance-card-USD">
+            <div class="card-label">USD Account</div>
+            <div id="balance-USD" data-testid="balance-USD" class="balance-value">$0.00</div>
+            <div id="iban-USD" class="muted small"></div>
+          </article>
+        </div>
+
+        <!-- New Transfer Card -->
+        <section class="card" aria-labelledby="transfer-heading">
+          <div class="section-header">
+            <h2 id="transfer-heading">New Transfer</h2>
+            <span id="daily-limit-info" data-testid="daily-limit-info" class="muted small"></span>
+          </div>
+          <form id="transfer-form" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="recipientName">Recipient Name</label>
+                <input id="recipientName" name="recipientName" type="text" placeholder="Acme Corp" required />
+              </div>
+              <div class="field">
+                <label for="recipientIban">Recipient IBAN</label>
+                <input id="recipientIban" name="recipientIban" type="text" placeholder="DE89370400440532013000" required />
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="field">
+                <label for="transferType">Transfer Type</label>
+                <select id="transferType" name="transferType">
+                  <option value="EXTERNAL">External</option>
+                  <option value="INTERNAL">Internal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fromCurrency">From Account</label>
+                <select id="fromCurrency" name="fromCurrency">
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="toCurrency">Recipient Currency</label>
+                <select id="toCurrency" name="toCurrency">
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="amount">Amount</label>
+                <input id="amount" name="amount" type="number" step="0.01" placeholder="100.00" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="reference">Payment Reference (optional)</label>
+              <input id="reference" name="reference" type="text" placeholder="Invoice #1024" />
+            </div>
+
+            <div id="fee-preview" data-testid="fee-preview" class="quote-box hidden">
+              <span>Fee: <strong id="quote-fee" data-testid="quote-fee">0.00</strong></span>
+              <span>FX Rate: <strong id="quote-rate" data-testid="quote-rate">1.00</strong></span>
+              <span>Recipient gets: <strong id="quote-converted" data-testid="quote-converted">0.00</strong></span>
+              <span>Total debit: <strong id="quote-total" data-testid="quote-total">0.00</strong></span>
+            </div>
+
+            <div id="transfer-error" data-testid="transfer-error" class="alert alert-error hidden" role="alert"></div>
+            <div id="transfer-success" data-testid="transfer-success" class="alert alert-success hidden" role="status"></div>
+
+            <button id="send-transfer-btn" data-testid="send-transfer-btn" class="btn btn-primary" type="submit">
+              Send Transfer
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Compliance Banner -->
+      <section id="compliance-banner" class="card hidden" data-testid="compliance-banner">
+        <h2>Compliance Review Queue</h2>
+        <p class="muted">Review high-value transfers flagged for AML screening. Approve to settle or reject to refund.</p>
+      </section>
+
+      <!-- Transaction History -->
+      <section class="card" aria-labelledby="history-heading">
+        <div class="section-header">
+          <h2 id="history-heading">Transaction History</h2>
+          <div class="filters">
+            <label class="sr-only" for="status-filter">Filter by status</label>
+            <select id="status-filter" data-testid="status-filter">
+              <option value="ALL">All statuses</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="PENDING_REVIEW">Pending Review</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+            <label class="sr-only" for="search-input">Search transactions</label>
+            <input id="search-input" data-testid="search-input" type="search" placeholder="Search recipient or TX ID..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="transactions-table" data-testid="transactions-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Recipient</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Fee</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-body"></tbody>
+          </table>
+        </div>
+        <p id="empty-history" data-testid="empty-history" class="muted empty-state hidden">No transactions match your filter.</p>
+      </section>
+    </section>
+  </main>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" data-testid="receipt-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal-content">
+      <div class="section-header">
+        <h3 id="receipt-title">Transfer Receipt</h3>
+        <button id="close-receipt-btn" data-testid="close-receipt-btn" class="btn btn-secondary" type="button">Close</button>
+      </div>
+      <dl id="receipt-details" class="receipt-list"></dl>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

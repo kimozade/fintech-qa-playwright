@@ -1,0 +1,21 @@
+{
+  "name": "fintech-qa-playwright",
+  "version": "1.0.0",
+  "description": "End-to-end and API QA showcase for a fintech payment portal (Playwright + TypeScript + Test Analysis artifacts)",
+  "scripts": {
+    "start:sut": "node sut/server.mjs",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:api": "playwright test --grep @api",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
