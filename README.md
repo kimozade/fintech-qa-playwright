@@ -14,7 +14,7 @@ Instead of pointing tests at an unstable public demo site, this repo includes **
 - [**Test Strategy**](docs/test-strategy.md) — scope, risk-based priorities (P0–P2), API vs UI split, and release criteria.
 - [**Test Design**](docs/test-design.md) — practical application of Decision Tables (fees), Boundary Value Analysis (limits & AML thresholds), State Transitions (review lifecycle), and Equivalence Partitioning.
 - [**Traceability Matrix**](docs/traceability-matrix.md) — maps every requirement (`REQ-01`–`REQ-07`) to test cases and automated Playwright specs.
-- [**Sample Bug Report**](docs/bug-report-example.md) — example of a financial defect report with root impact and regression link.
+- [**Bug Reporting Rules & Sample**](docs/bug-report-example.md) — defect reporting guidelines (title format, severity vs. priority, evidence) plus a financial bug report example.
 
 ### 2. Automated Test Suite (`tests/`)
 - **39 automated checks** (30 API + 9 UI E2E) running in ~6 seconds.
